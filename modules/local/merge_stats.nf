@@ -3,7 +3,7 @@
  */
 process MERGE_STATS {
     conda     "conda-forge::python=3.12"
-    container "python:3.12-slim"
+    container "python:3.12"
     publishDir "${params.outdir}", mode: 'copy'
 
     input:
