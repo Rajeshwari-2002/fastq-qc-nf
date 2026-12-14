@@ -1,0 +1,40 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pipeline:
+    name: Pipeline (test profile + docker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: nf-core/setup-nextflow@v2
+        with:
+          version: "25.04.6"
+      - name: Run test profile
+        run: nextflow run . -profile test,docker
+      - name: Check output
+        run: |
+          test "$(wc -l < results_test/summary.tsv)" -eq 6
+          cat results_test/summary.tsv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qc-report
+          path: results_test/
+
+  nf-test:
+    name: nf-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: nf-core/setup-nextflow@v2
+        with:
+          version: "25.04.6"
+      - name: Install nf-test
+        run: |
+          curl -fsSL https://get.nf-test.com | bash
+          sudo mv nf-test /usr/local/bin/
+      - name: Run nf-test
+        run: nf-test test --profile docker

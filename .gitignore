@@ -1,0 +1,14 @@
+.nextflow*
+work/
+results/
+results_test/
+.nf-test/
+.DS_Store
+.nf-test.log
+/data/
+covid_results/
+my_samples.csv
+report-*.html
+timeline-*.html
+trace-*.txt
+dag-*.html

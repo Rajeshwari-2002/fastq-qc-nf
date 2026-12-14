@@ -1,0 +1,61 @@
+nextflow_pipeline {
+
+    name "fastq-qc-nf end-to-end"
+    script "main.nf"
+
+    test("Bundled test data: 2 paired-end + 1 single-end sample") {
+        when {
+            params {
+                input       = "$projectDir/assets/samplesheet_test.csv"
+                outdir      = "$outputDir"
+                min_reads   = 100
+                min_quality = 20
+            }
+        }
+        then {
+            assert workflow.success
+
+            def lines = path("$outputDir/summary.tsv").readLines()
+            assert lines.size() == 6                                  // header + 5 FASTQ files
+            assert lines[0].startsWith("sample\tread\tnum_seqs")
+            assert lines.any { it.startsWith("sample1\tR2\t200\t") }
+            assert lines.any { it.startsWith("sample3\tR1\t200\t") && it.endsWith("WARN") }
+            assert lines.findAll { it.startsWith("sample1") || it.startsWith("sample2") }.every { it.endsWith("PASS") }
+
+            assert path("$outputDir/qc_report.html").text.contains("FASTQ QC report")
+        }
+    }
+
+    test("Fails when --input is missing") {
+        when {
+            params { outdir = "$outputDir" }
+        }
+        then {
+            assert workflow.failed
+        }
+    }
+
+    test("Fails when a FASTQ file does not exist") {
+        when {
+            params {
+                input  = "$projectDir/tests/data/samplesheet_missing_file.csv"
+                outdir = "$outputDir"
+            }
+        }
+        then {
+            assert workflow.failed
+        }
+    }
+
+    test("Fails on duplicate sample names") {
+        when {
+            params {
+                input  = "$projectDir/tests/data/samplesheet_duplicate.csv"
+                outdir = "$outputDir"
+            }
+        }
+        then {
+            assert workflow.failed
+        }
+    }
+}

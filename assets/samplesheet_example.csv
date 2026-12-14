@@ -1,0 +1,4 @@
+sample,fastq_1,fastq_2
+liver_1,/data/liver_1_R1.fastq.gz,/data/liver_1_R2.fastq.gz
+liver_2,/data/liver_2_R1.fastq.gz,/data/liver_2_R2.fastq.gz
+kidney_1,/data/kidney_1.fastq.gz,
